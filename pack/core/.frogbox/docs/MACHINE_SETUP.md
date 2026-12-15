@@ -28,6 +28,8 @@ Do this once per development PC. Nothing here is project-specific.
    ```
    Claude reads `CLAUDE.md` (which imports the shared FrogBox guidelines) and uses the `.frogbox/scripts` for compile checks and builds.
 
+6. **Status reporting (optional, once per machine)** - projects with FrogBox status reporting publish only where the `FROGBOX_TRACKER_TOKEN` user environment variable is set (plus `FROGBOX_MACHINE`): see the [GameDevTracker machine setup](https://github.com/crosenlund79/GameDevTracker/blob/main/docs/MACHINE_SETUP.md). Without it, development is unaffected. Claude Code on the web needs no token: Claude attaches the tracker repository itself.
+
 ## Check the machine
 ```powershell
 cd C:\Dev\MyGame

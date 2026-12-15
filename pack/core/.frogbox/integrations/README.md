@@ -15,6 +15,6 @@ Optional, per project. Once installed, every `claude` session in the repository 
 - **Switch off / on:** `tracker.ps1 -Disable` or `-Enable`.
 - **Compile, test and build results:** `check.ps1` and `build.ps1` report themselves when `.claude/gdt/` exists and Claude runs them (the session sets `GDT_SESSION_ID`). Run by hand outside Claude, they report nothing. Dry runs are never reported. Exit codes: 0 succeeded, 3 not run (Unity missing or project open), anything else failed.
 - **Claude Code on the web:** there's no token in cloud sessions. On its first turn, Claude attaches the tracker repository once with push access and runs `bash .claude/gdt/gdt.sh flush`; later hooks publish on their own. The `FrogBox GDT` block in `CLAUDE.md` (tracker 0.2.2+) tells Claude to do this, so you don't need to ask. If attaching isn't possible, Claude doesn't retry, and work carries on.
-- **Per machine (once):** the reporting token, set as the `FROGBOX_TRACKER_TOKEN` user environment variable. See the GameDevTracker setup guide. Without it, sessions keep working and nothing is published.
+- **Per machine (once):** the reporting token, set as the `FROGBOX_TRACKER_TOKEN` user environment variable. See the [GameDevTracker machine setup](https://github.com/crosenlund79/GameDevTracker/blob/main/docs/MACHINE_SETUP.md). Without it, sessions keep working and nothing is published.
 
 The protocol, installer and dashboard live in the GameDevTracker repository. This pack doesn't copy its files.
