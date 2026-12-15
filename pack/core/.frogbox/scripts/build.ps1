@@ -26,6 +26,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'FrogBox.Common.ps1')
+$tracked = Invoke-FrogBoxTracked 'build' $PSCommandPath $PSBoundParameters
+if ($null -ne $tracked) { exit $tracked }
 
 $targets = @{
     Win64   = @{ Cli = 'Win64';        Enum = 'StandaloneWindows64'; Ext = '.exe';    Legacy = '-buildWindows64Player' }

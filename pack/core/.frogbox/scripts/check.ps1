@@ -19,6 +19,8 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'FrogBox.Common.ps1')
+$tracked = Invoke-FrogBoxTracked $(if ($Tests) { 'test' } else { 'check' }) $PSCommandPath $PSBoundParameters
+if ($null -ne $tracked) { exit $tracked }
 
 $root = Get-FrogBoxProjectRoot
 $info = Get-UnityProjectInfo $root

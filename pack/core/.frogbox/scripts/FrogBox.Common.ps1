@@ -257,3 +257,40 @@ function Get-GitValue([string]$ProjectRoot, [string[]]$GitArgs) {
 }
 
 function Get-Timestamp { return (Get-Date).ToString('yyyyMMdd-HHmmss') }
+
+function Invoke-FrogBoxTracked([string]$Kind, [string]$ScriptPath, [System.Collections.IDictionary]$Bound) {
+    # FrogBox status reporting (GameDevTracker). Only when the project has .claude/gdt/ and Claude runs the script
+    # (GDT_SESSION_ID set by the session hooks): re-runs this script once through the reporter, which records the running
+    # operation and its outcome (exit 0 succeeded, 3 not run, other failed). Dry runs are never reported.
+    # Returns the exit code, or $null when not reporting; the caller then simply continues.
+    if ($env:FROGBOX_GDT_WRAPPED -or -not $env:GDT_SESSION_ID) { return $null }
+    if ($Bound.ContainsKey('DryRun') -and $Bound['DryRun']) { return $null }
+    $gdtDir = Join-Path (Get-FrogBoxProjectRoot) '.claude/gdt'
+    if (-not (Test-Path -LiteralPath (Join-Path $gdtDir 'config.json'))) { return $null }
+    if ($script:FBIsWindows) {
+        $gdt = Join-Path $gdtDir 'gdt.ps1'
+        $runner = 'powershell.exe'; $pre = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $gdt)
+    } else {
+        $gdt = Join-Path $gdtDir 'gdt.sh'
+        $runner = 'bash'; $pre = @($gdt)
+    }
+    if (-not (Test-Path -LiteralPath $gdt)) { return $null }
+    $argv = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $ScriptPath)
+    foreach ($k in @($Bound.Keys)) {
+        $v = $Bound[$k]
+        if ($v -is [System.Management.Automation.SwitchParameter]) { if ($v.IsPresent) { $argv += "-$k" } }
+        else { $argv += @("-$k", [string]$v) }
+    }
+    $hostExe = (Get-Process -Id $PID).Path
+    $code = $null
+    $env:FROGBOX_GDT_WRAPPED = '1'
+    try {
+        & $runner @pre run --kind $Kind -- $hostExe @argv | ForEach-Object { Write-Host $_ }   # show output; return only the code
+        $code = $LASTEXITCODE
+    } catch {
+        $code = $null   # reporter could not start: run unreported
+    } finally {
+        Remove-Item -LiteralPath Env:FROGBOX_GDT_WRAPPED -ErrorAction SilentlyContinue
+    }
+    return $code
+}

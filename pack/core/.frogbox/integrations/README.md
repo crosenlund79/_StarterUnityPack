@@ -1,12 +1,19 @@
-# Integrations (reserved, pack-managed)
+# Integrations (pack-managed)
 
-This folder is the reserved integration point for **GameDevTracker**, FrogBox's future cross-environment commission and build status reporting.
+## GameDevTracker: FrogBox status reporting
 
-Current state: **not implemented.** There is no protocol, no hook and no network reporting. No script in this pack calls anything here.
+Optional, per project. Once installed, every `claude` session in the repository reports automatically: session activity, commission completion, compile checks, tests and builds. Nothing is run by hand, and no token is stored in the repository. Reporting is best-effort: without network or a token, development goes on normally.
 
-When GameDevTracker defines its interface, a future pack version will add the integration in this folder and document how it is enabled per project. Existing local data it may use, without any promise of format:
-- `Builds/<Target>/<build>/build-info.json` (written by `build.ps1`)
-- `docs/MILESTONES.md`
-- `.frogbox/install.json`
+- **Pinned release:** `gamedevtracker.json` names the GameDevTracker release (`gdt-vX.Y.Z`) this pack version installs. A pack upgrade that moves the pin also upgrades the tracker.
+- **Install** (once per project, from the repository root):
+  ```powershell
+  pwsh -NoProfile -File .frogbox/scripts/tracker.ps1 -Name "<public alias>" -DryRun
+  pwsh -NoProfile -File .frogbox/scripts/tracker.ps1 -Name "<public alias>"
+  ```
+  Or, when installing the pack: `install.ps1 -Target <repo> -TrackerName "<public alias>"`. The public alias is what the dashboard shows. It is never taken from the folder or repository name. Review the changes with `git status`, then commit them.
+- **What it adds:** `.claude/gdt/` (reporter and project config), the reporting hooks in `.claude/settings.json`, a short `FrogBox GDT` block in `CLAUDE.md` and a line in `.gitattributes`. Existing settings, hooks and instructions are kept.
+- **Switch off / on:** `tracker.ps1 -Disable` or `-Enable`.
+- **Compile, test and build results:** `check.ps1` and `build.ps1` report themselves when `.claude/gdt/` exists and Claude runs them (the session sets `GDT_SESSION_ID`). Run by hand outside Claude, they report nothing. Dry runs are never reported. Exit codes: 0 succeeded, 3 not run (Unity missing or project open), anything else failed.
+- **Per machine (once):** the reporting token, set as the `FROGBOX_TRACKER_TOKEN` user environment variable. See the GameDevTracker setup guide. Without it, sessions keep working and nothing is published.
 
-Do not add placeholder hooks or project-specific reporting code here.
+The protocol, installer and dashboard live in the GameDevTracker repository. This pack doesn't copy its files.

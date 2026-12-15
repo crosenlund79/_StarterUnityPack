@@ -7,6 +7,9 @@
              otherwise reported as a CONFLICT (local file kept, new version saved under .frogbox/conflicts/).
     seed     pack/seed/**  - project-owned starting docs; created only when missing, never overwritten.
     merge    .gitignore block, CLAUDE.md import block, .claude/settings.json permissions - merged in place.
+  Status reporting (GameDevTracker): -TrackerName "<public alias>" installs it at the release pinned in
+  .frogbox/integrations/gamedevtracker.json (via .frogbox/scripts/tracker.ps1). Where it is already installed,
+  an upgrade moves it to the pinned release when that differs. Needs network only for that step.
   Never requires Unity, never builds, never touches ProjectSettings, Packages or the render pipeline.
   Exit codes: 0 = ok, 1 = error, 2 = completed with conflicts.
 .EXAMPLE
@@ -14,6 +17,7 @@
   .\install.ps1 -Target C:\Dev\MyGame
   .\install.ps1 -Target C:\Dev\MyGame -Module perf-overlay,audio-volume
   .\install.ps1 -ListModules
+  .\install.ps1 -Target C:\Dev\MyGame -TrackerName "My Game"
 #>
 [CmdletBinding()]
 param(
@@ -24,7 +28,9 @@ param(
     [switch]$Force,
     [switch]$ListModules,
     [switch]$AllowNonUnity,
-    [switch]$RequireExisting
+    [switch]$RequireExisting,
+    [string]$TrackerName,     # public alias for status reporting (GameDevTracker); installs it
+    [string]$TrackerSource    # alternative GameDevTracker source (mirror or local clone, for testing)
 )
 
 Set-StrictMode -Version 2.0
@@ -393,11 +399,39 @@ if ($isUnity -and (Test-Path -LiteralPath $common)) {
 }
 foreach ($m in $add) { $mi = Get-ModuleInfo $m; if ($mi.PSObject.Properties['notes'] -and $mi.notes) { Write-Host "  note      [$m] $($mi.notes)" } }
 
+# ---------------------------------------------------------------- status reporting (GameDevTracker)
+$trackerCode = 0
+$gdtInstalled = Test-Path -LiteralPath (Get-TargetPath '.claude/gdt/config.json')
+$pinFile = Join-Path $PackRoot 'pack/core/.frogbox/integrations/gamedevtracker.json'
+if ($TrackerName -or $gdtInstalled) {
+    $pinRef = [string]((Get-Content -LiteralPath $pinFile -Raw | ConvertFrom-Json).ref)
+    $haveVersion = $null
+    $gdtState = Get-TargetPath '.claude/gdt/install.json'
+    if (Test-Path -LiteralPath $gdtState) { try { $haveVersion = [string]((Get-Content -LiteralPath $gdtState -Raw | ConvertFrom-Json).gdt_version) } catch { } }
+    if (-not $TrackerName -and $haveVersion -and ("gdt-v$haveVersion" -eq $pinRef)) {
+        Write-Host "  tracker   GameDevTracker $haveVersion (pinned release; unchanged)"
+    } else {
+        Write-Host "  tracker   GameDevTracker $pinRef$(if ($haveVersion) { " (installed: $haveVersion)" })"
+        $tp = @{ Target = $TargetRoot }
+        if ($TrackerName) { $tp.Name = $TrackerName }
+        if ($TrackerSource) { $tp.Source = $TrackerSource }
+        if ($DryRun) { $tp.DryRun = $true }
+        & (Join-Path $PackRoot 'pack/core/.frogbox/scripts/tracker.ps1') @tp
+        $trackerCode = $LASTEXITCODE
+        if ($trackerCode -eq 1) {
+            Write-Host 'WARNING: status reporting was not installed or upgraded (see above). The pack itself is installed;'
+            Write-Host '         retry later with: pwsh -NoProfile -File .frogbox/scripts/tracker.ps1 -Name "<public alias>"'
+        }
+    }
+}
+
 $conflicts = @($Results | Where-Object { $_.Action -eq 'CONFLICT' }).Count
+if ($trackerCode -eq 2) { $conflicts++ }
 if ($conflicts -gt 0) {
     Write-Host "Completed with $conflicts conflict(s). Compare each file with its .frogbox/conflicts/ copy, move project-specific changes"
     Write-Host 'into project-owned files (e.g. CLAUDE.md), then re-run with -Force (your version is backed up to .frogbox/backup/).'
     exit 2
 }
+if ($trackerCode -eq 1) { exit 1 }
 if (-not $DryRun) { Write-Host 'Done. Review with "git status" / "git diff" and commit.' }
 exit 0

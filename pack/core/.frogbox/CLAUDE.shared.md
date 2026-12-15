@@ -25,6 +25,7 @@ Details on demand only: `.frogbox/docs/CONVENTIONS.md`, `BUILD.md`, `MODULES.md`
 - Compile: `pwsh -NoProfile -File .frogbox/scripts/check.ps1`. Build: `pwsh -NoProfile -File .frogbox/scripts/build.ps1` (keeps earlier builds).
 - Unity can't open the project while the Editor has it open; ask the owner to close it.
 - Without Unity (e.g. Claude Code Web) report compile/build as NOT RUN. Never claim unverified results.
+- Status reporting (`.claude/gdt/` present): `check.ps1` and `build.ps1` record their own results; run them directly, never inside `gdt run`.
 
 ## Git
 - Commit finished work on the working branch with concise messages. Never force-push, rewrite history, delete branches/tags, merge or push to `main`, or tag a release without owner approval.

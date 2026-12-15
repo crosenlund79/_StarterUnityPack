@@ -2,6 +2,15 @@
 
 Pack versions (`VERSION`) are independent of game versions. Tag releases `vX.Y.Z` on `main`.
 
+## [1.1.0] - 2026-12-15
+- GameDevTracker status reporting (milestone M004), optional per project:
+  - `.frogbox/integrations/gamedevtracker.json` pins the tracker release (`gdt-v0.2.1`).
+  - `.frogbox/scripts/tracker.ps1` installs, upgrades, disables or enables it with that release's own installer. Nothing is vendored and no token is needed.
+- `install.ps1 -TrackerName "<public alias>"` installs reporting together with the pack. Upgrades move an installed tracker to the pinned release.
+- `check.ps1` and `build.ps1` record their own compile, test and build results when the project has reporting and Claude runs them. Exit codes: 0 succeeded, 3 not run, other failed. Dry runs are never recorded.
+- Docs: shared guidelines, the `frogbox-build` skill, BUILD, CONVENTIONS and the integrations README.
+- Distribution: `main` carries the latest release, and releases are tagged `vX.Y.Z`.
+
 ## [1.0.0] - 2026-12-15
 - First release (milestone M001).
 - Core: shared `CLAUDE.shared.md`, skills `frogbox-build` / `frogbox-milestone` / `frogbox-pack`, credential deny rules.

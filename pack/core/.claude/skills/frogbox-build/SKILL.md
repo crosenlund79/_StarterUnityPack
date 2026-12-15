@@ -20,6 +20,7 @@ Run from the repository root. Use `pwsh` if present, otherwise `powershell -Exec
 
 ## Rules
 - Don't paste whole logs. The scripts print a summary; grep `Logs/frogbox/*.log` for `error CS|\[FrogBox\]|Error building` if more is needed.
+- Status reporting: if `.claude/gdt/` exists, `check.ps1` and `build.ps1` record their own results (compile = check, `-Tests` = test, build). Run them directly, never through `gdt run`.
 - Report exactly what ran: "compile check passed (Unity 6000.0.x)", "build failed: <reason>", or "NOT RUN: <reason>". Never imply a build or compile you did not run.
 - First run on a fresh clone imports the whole project; allow it time (default timeouts: check 60 min, build 120 min).
 - Do not change Player/Quality/Graphics settings, scenes in Build Settings, packages or the render pipeline to make a build pass without owner approval; report the blocker instead.

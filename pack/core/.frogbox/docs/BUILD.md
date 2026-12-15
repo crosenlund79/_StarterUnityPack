@@ -9,11 +9,12 @@ All scripts run from the repository root with Windows PowerShell 5.1 or PowerShe
 | `pwsh -File .frogbox/scripts/build.ps1` | Headless build (default `-Target Win64`). `-Development`, `-Label x`, `-Keep 5`, `-DryRun`. |
 | `pwsh -File .frogbox/scripts/builds.ps1` | List builds; `-Pin`, `-Unpin`, `-SetLatest` (rollback). |
 | `pwsh -File .frogbox/scripts/update-pack.ps1` | Upgrade the pack / add modules (`-DryRun` first). |
+| `pwsh -File .frogbox/scripts/tracker.ps1 -Name "<alias>"` | Install or upgrade status reporting (GameDevTracker) at the pinned release. |
 
 (`powershell -ExecutionPolicy Bypass -File ...` works the same on machines without `pwsh`.)
 
 ## Exit codes
-`0` success, `1` failed, `3` not run (editor missing or project open). `check.ps1`/`build.ps1` print a short summary of compiler errors and `[FrogBox]` lines; full logs are in `Logs/frogbox/`.
+`0` success, `1` failed, `3` not run (editor missing or project open). With status reporting installed, runs started by Claude record these as succeeded / failed / not run (dry runs are not recorded). `check.ps1`/`build.ps1` print a short summary of compiler errors and `[FrogBox]` lines; full logs are in `Logs/frogbox/`.
 
 ## Builds
 - Output: `Builds/<Target>/<yyyyMMdd-HHmmss>_v<bundleVersion>_<commit>[_dev][_label]/` with the player, `build.log` and `build-info.json` (version, commit, Unity version, pipeline, duration, size).

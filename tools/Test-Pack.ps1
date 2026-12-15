@@ -181,6 +181,82 @@ try {
     [void](Run $install @{ Target = $bi })
     $dj = (& (Join-Path $bi '.frogbox/scripts/detect.ps1') -Json 6>&1 | Out-String) | ConvertFrom-Json
     Check ($dj.RenderPipeline -eq 'Built-in') "detect: Built-in ($($dj.RenderPipeline))"
+
+    Write-Host '== Status reporting: check/build report themselves only in a tracked Claude session'
+    $g = New-FakeProject 'tracked'
+    [void](Run $install @{ Target = $g })
+    $gdtDir = Join-Path $g '.claude/gdt'
+    New-Item -ItemType Directory -Path $gdtDir -Force | Out-Null
+    Set-Content -LiteralPath (Join-Path $gdtDir 'config.json') -Value '{ "project_id": "pack-test" }'
+    # Fake reporter: logs its arguments, runs the command after --, returns that command's exit code.
+    [IO.File]::WriteAllText((Join-Path $gdtDir 'gdt.sh'), "#!/usr/bin/env bash`nprintf '%s\n' `"`$*`" >> `"`$FAKE_GDT_LOG`"`nwhile [ `$# -gt 0 ] && [ `"`$1`" != -- ]; do shift; done`nshift`n`"`$@`"`n")
+    [IO.File]::WriteAllText((Join-Path $gdtDir 'gdt.ps1'), "Add-Content -LiteralPath `$env:FAKE_GDT_LOG -Value (`$args -join ' ')`n`$i = [array]::IndexOf(`$args, '--')`n`$rest = @(`$args | Select-Object -Skip (`$i + 2))`n& `$args[`$i + 1] @rest`nexit `$LASTEXITCODE`n")
+    $log = Join-Path $work 'gdt-calls.txt'
+    $env:FAKE_GDT_LOG = $log
+    $savedSid = $env:GDT_SESSION_ID
+    function Get-Calls { if (Test-Path -LiteralPath $log) { return @(Get-Content -LiteralPath $log) } else { return @() } }
+    try {
+        Remove-Item -LiteralPath Env:GDT_SESSION_ID -ErrorAction SilentlyContinue
+        $r = Run (Join-Path $g '.frogbox/scripts/check.ps1') @{}
+        Check ($r.Code -eq 3 -and @(Get-Calls).Count -eq 0) "outside a Claude session: nothing reported, exit 3 kept (got $($r.Code))"
+        $env:GDT_SESSION_ID = '20261215000000-0123456789abcdef'
+        $r = Run (Join-Path $g '.frogbox/scripts/check.ps1') @{}
+        $calls = @(Get-Calls)
+        Check ($r.Code -eq 3) "tracked check: exit code of the real run kept (got $($r.Code))"
+        Check ($calls.Count -eq 1 -and $calls[0] -match '^run --kind check -- .*check\.ps1') "tracked check: one 'run --kind check' through the reporter ($($calls -join ' | '))"
+        Check ($r.Out -match 'NOT RUN') 'tracked check: the script itself ran inside the reporter'
+        Check (-not $env:FROGBOX_GDT_WRAPPED) 'tracked check: recursion guard cleared afterwards'
+        $r = Run (Join-Path $g '.frogbox/scripts/check.ps1') @{ Tests = 'EditMode' }
+        $calls = @(Get-Calls)
+        Check ($calls.Count -eq 2 -and $calls[1] -match '^run --kind test -- .*check\.ps1 -Tests EditMode') "check -Tests reports as test ($($calls[-1]))"
+        $r = Run (Join-Path $g '.frogbox/scripts/build.ps1') @{ Development = $true; Label = 'smoke' }
+        $calls = @(Get-Calls)
+        Check ($calls.Count -eq 3 -and $calls[2] -match '^run --kind build -- .*build\.ps1' -and $calls[2] -match '-Development' -and $calls[2] -match '-Label smoke') "build reports as build with its arguments ($($calls[-1]))"
+        Check ($r.Code -eq 3) "tracked build: exit code kept (got $($r.Code))"
+        $r = Run (Join-Path $g '.frogbox/scripts/build.ps1') @{ DryRun = $true }
+        Check ($r.Code -eq 0 -and @(Get-Calls).Count -eq 3) 'dry run is never reported'
+        Remove-Item -LiteralPath (Join-Path $gdtDir 'config.json')
+        $r = Run (Join-Path $g '.frogbox/scripts/check.ps1') @{}
+        Check ($r.Code -eq 3 -and @(Get-Calls).Count -eq 3) 'no reporting without .claude/gdt/config.json'
+    } finally {
+        if ($savedSid) { $env:GDT_SESSION_ID = $savedSid } else { Remove-Item -LiteralPath Env:GDT_SESSION_ID -ErrorAction SilentlyContinue }
+        Remove-Item -LiteralPath Env:FAKE_GDT_LOG -ErrorAction SilentlyContinue
+    }
+
+    Write-Host '== Status reporting: tracker install at the pinned release'
+    $pin = Get-Content -LiteralPath (Join-Path $pack 'pack/core/.frogbox/integrations/gamedevtracker.json') -Raw | ConvertFrom-Json
+    Check ([string]$pin.ref -match '^gdt-v\d+\.\d+\.\d+$') "tracker pin is a release tag ($($pin.ref))"
+    $gdtSrc = $env:FROGBOX_TEST_GDT_SOURCE
+    if (-not $gdtSrc) {
+        Write-Host '  skip install test (set FROGBOX_TEST_GDT_SOURCE to a GameDevTracker clone or URL that has the pinned tag)'
+    } else {
+        $t = New-FakeProject 'tracker'
+        & git -C $t init -q 2>&1 | Out-Null
+        Set-Content -LiteralPath (Join-Path $t 'CLAUDE.md') -Value "# Game rules`n- Keep it fun."
+        New-Item -ItemType Directory -Path (Join-Path $t '.claude') | Out-Null
+        Set-Content -LiteralPath (Join-Path $t '.claude/settings.json') -Value '{ "enabledPlugins": { "unity@example": true }, "hooks": { "Stop": [ { "hooks": [ { "type": "command", "command": "echo mine" } ] } ] } }'
+        $before = Get-TreeSnapshot $t
+        $r = Run $install @{ Target = $t; TrackerName = 'Test Game'; TrackerSource = $gdtSrc; DryRun = $true }
+        Check ($r.Code -eq 0 -and $before -eq (Get-TreeSnapshot $t)) "tracker dry run writes nothing (exit $($r.Code))"
+        $r = Run $install @{ Target = $t; TrackerName = 'Test Game'; TrackerSource = $gdtSrc }
+        Check ($r.Code -eq 0) "pack + tracker install exit 0 (got $($r.Code))"
+        foreach ($f in @('.claude/gdt/gdt.sh', '.claude/gdt/gdt.ps1', '.claude/gdt/config.json', '.claude/gdt/install.json')) {
+            Check (Test-Path -LiteralPath (Join-Path $t $f)) "tracker installed $f"
+        }
+        $cfg = Get-Content -LiteralPath (Join-Path $t '.claude/gdt/config.json') -Raw | ConvertFrom-Json
+        Check ($cfg.public_name -eq 'Test Game' -and -not ($cfg.PSObject.Properties['test'] -and $cfg.test)) 'tracker config: public alias, real (non-test) project'
+        $gi = Get-Content -LiteralPath (Join-Path $t '.claude/gdt/install.json') -Raw | ConvertFrom-Json
+        Check (("gdt-v" + $gi.gdt_version) -eq [string]$pin.ref -and $gi.source_ref -eq [string]$pin.ref) "tracker is the pinned release ($($gi.source_ref))"
+        $sj = Get-Content -LiteralPath (Join-Path $t '.claude/settings.json') -Raw
+        Check ($sj -match 'unity@example' -and $sj -match 'echo mine' -and $sj -match 'gdt\.sh' -and $sj -match 'keystore') 'settings.json: plugins and own hooks kept, pack rules and tracker hooks added'
+        $cl = Get-Content -LiteralPath (Join-Path $t 'CLAUDE.md') -Raw
+        Check ($cl -match 'Keep it fun' -and $cl -match '@\.frogbox/CLAUDE\.shared\.md' -and $cl -match 'FrogBox GDT') 'CLAUDE.md: own rules kept, pack import and tracker block added'
+        $snap = Get-TreeSnapshot $t
+        $r = Run $upgrade @{ Target = $t }
+        Check ($r.Code -eq 0 -and $r.Out -match 'pinned release; unchanged' -and $snap -eq (Get-TreeSnapshot $t)) 'upgrade at the same pin: tracker untouched, nothing changed'
+        $r = Run (Join-Path $t '.frogbox/scripts/tracker.ps1') @{ Source = $gdtSrc }
+        Check ($r.Code -eq 0 -and $snap -eq (Get-TreeSnapshot $t)) "tracker.ps1 re-run is idempotent (exit $($r.Code))"
+    }
 } finally {
     if (-not $Keep) { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue } else { Write-Host "Kept: $work" }
 }

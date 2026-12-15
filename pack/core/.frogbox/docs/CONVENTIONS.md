@@ -48,4 +48,4 @@ Pack-owned files are replaced on upgrade; project-owned files are never overwrit
 - Personal, uncommitted notes: `CLAUDE.local.md` (gitignored).
 
 ## Integrations
-Reserved: `.frogbox/integrations/` (see its README). Nothing reports anywhere today.
+GameDevTracker status reporting is optional per project: `.frogbox/integrations/README.md`. Installed, it reports sessions, commission completion, compile checks, tests and builds automatically. It is best-effort and never blocks work.
