@@ -2,6 +2,10 @@
 
 Pack versions (`VERSION`) are independent of game versions. Tag releases `vX.Y.Z` on `main`.
 
+## [1.1.1] - 2026-12-15
+- Status reporting pinned to GameDevTracker `gdt-v0.2.2`. Its `CLAUDE.md` block carries the standard Claude Code on the web startup: attach the tracker repository once, then flush. Projects with reporting move to it on the next pack upgrade.
+- Integrations README: the web startup.
+
 ## [1.1.0] - 2026-12-15
 - GameDevTracker status reporting (milestone M004), optional per project:
   - `.frogbox/integrations/gamedevtracker.json` pins the tracker release (`gdt-v0.2.1`).

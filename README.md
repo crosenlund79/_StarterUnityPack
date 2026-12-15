@@ -33,7 +33,7 @@ Optional modules (never installed automatically): `graphics-presets`, `perf-over
 Prerequisites: [one-time machine setup](pack/core/.frogbox/docs/MACHINE_SETUP.md) (Git, PowerShell, Unity Hub, Claude Code). Unity does not need to be running; nothing is built.
 
 ```powershell
-git clone --depth 1 --branch main https://github.com/crosenlund79/_StarterUnityPack "$env:TEMP\frogbox-unity-pack"   # or --branch v1.1.0 for an exact release
+git clone --depth 1 --branch main https://github.com/crosenlund79/_StarterUnityPack "$env:TEMP\frogbox-unity-pack"   # or --branch v1.1.1 for an exact release
 cd C:\Dev\MyGame                                   # Unity project root (Assets/, ProjectSettings/)
 & "$env:TEMP\frogbox-unity-pack\install.ps1" -Target . -TrackerName "My Game" -DryRun     # preview
 & "$env:TEMP\frogbox-unity-pack\install.ps1" -Target . -TrackerName "My Game"             # apply
@@ -51,7 +51,7 @@ git status; git add -A; git commit -m "Apply FrogBox Unity Starter Pack"
 ```powershell
 pwsh -File .frogbox/scripts/update-pack.ps1 -DryRun
 pwsh -File .frogbox/scripts/update-pack.ps1                         # latest main
-pwsh -File .frogbox/scripts/update-pack.ps1 -Ref v1.1.0             # pinned pack version
+pwsh -File .frogbox/scripts/update-pack.ps1 -Ref v1.1.1             # pinned pack version
 pwsh -File .frogbox/scripts/update-pack.ps1 -Module settings
 pwsh -File .frogbox/scripts/update-pack.ps1 -RemoveModule perf-overlay
 ```
