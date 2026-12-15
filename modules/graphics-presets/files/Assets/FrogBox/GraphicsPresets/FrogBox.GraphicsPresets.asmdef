@@ -1,0 +1,14 @@
+{
+    "name": "FrogBox.GraphicsPresets",
+    "rootNamespace": "FrogBox.GraphicsPresets",
+    "references": [],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

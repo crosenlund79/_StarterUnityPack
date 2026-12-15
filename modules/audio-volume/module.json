@@ -1,0 +1,7 @@
+{
+  "name": "audio-volume",
+  "title": "Centralized audio volume controls",
+  "description": "Master/Music/Sfx/Ui/Voice/Ambience volumes with persistence; optional AudioMixer binding.",
+  "installsTo": "Assets/FrogBox/AudioVolume",
+  "notes": "Add FrogBoxAudioSource to AudioSources, or call FrogBoxAudio.BindMixer(mixer). API: FrogBox.AudioVolume.FrogBoxAudio."
+}

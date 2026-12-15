@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.keystore)",
+      "Read(./**/*.jks)",
+      "Read(./**/*.ulf)",
+      "Read(./**/*.pfx)",
+      "Read(./**/*.p12)",
+      "Read(./secrets/**)"
+    ]
+  }
+}

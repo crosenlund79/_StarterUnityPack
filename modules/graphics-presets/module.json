@@ -1,0 +1,7 @@
+{
+  "name": "graphics-presets",
+  "title": "Graphics quality presets",
+  "description": "Quality-level presets, vSync, frame cap and resolution with persistence (any render pipeline).",
+  "installsTo": "Assets/FrogBox/GraphicsPresets",
+  "notes": "Uses the project's existing Quality levels; it never creates or edits them. API: FrogBox.GraphicsPresets.FrogBoxGraphics."
+}

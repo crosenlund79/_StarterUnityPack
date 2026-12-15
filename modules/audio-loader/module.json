@@ -1,0 +1,7 @@
+{
+  "name": "audio-loader",
+  "title": "Runtime audio loading",
+  "description": "Load clips by name from custom/audio, StreamingAssets/Audio or Resources/Audio with safe fallbacks.",
+  "installsTo": "Assets/FrogBox/AudioLoader",
+  "notes": "Missing audio never blocks gameplay (callback gets the fallback or null). API: FrogBox.AudioLoader.FrogBoxAudioLoader."
+}

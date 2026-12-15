@@ -1,0 +1,7 @@
+{
+  "name": "perf-overlay",
+  "title": "F9 performance overlay",
+  "description": "F9 toggles an FPS / frame time / memory overlay (IMGUI, any render pipeline, no scene setup).",
+  "installsTo": "Assets/FrogBox/PerfOverlay",
+  "notes": "Starts automatically (hidden) in every scene. Define FROGBOX_PERF_OVERLAY_DISABLE to strip it from a build."
+}

@@ -1,0 +1,7 @@
+{
+  "name": "settings",
+  "title": "Settings persistence",
+  "description": "Key/value settings saved atomically as JSON in persistentDataPath; corrupt files fall back to defaults.",
+  "installsTo": "Assets/FrogBox/Settings",
+  "notes": "API: FrogBox.Settings.FrogBoxSettings (GetInt/SetInt/.../Save)."
+}
