@@ -27,8 +27,12 @@ Details on demand only: `.frogbox/docs/CONVENTIONS.md`, `BUILD.md`, `MODULES.md`
 - Without Unity (e.g. Claude Code Web) report compile/build as NOT RUN. Never claim unverified results.
 - Status reporting (`.claude/gdt/` present): `check.ps1` and `build.ps1` record their own results; run them directly, never inside `gdt run`.
 
-## Git
-- Commit finished work on the working branch with concise messages. Never force-push, rewrite history, delete branches/tags, merge or push to `main`, or tag a release without owner approval.
+## Git (mandatory)
+- Work only in a clone of this game's GitHub repository; if `origin` is missing or not on GitHub, stop and ask.
+- Before the first edit of a commission run `git remote get-url origin && git fetch -q origin && git status -sb` once.
+  Behind: `git merge --ff-only @{u}` (if git refuses because of local changes, stop and ask). Ahead: fine. Diverged or unexpected branch: stop and ask.
+- Never overwrite or discard local work, force-push, rewrite history or silently resolve divergence.
+- When the commission is complete, commit and push the working branch (concise messages) unless told otherwise. Never delete branches/tags, merge or push to `main`, or tag a release without owner approval.
 - Never commit `Library/`, `Temp/`, `Logs/`, `Builds/`, `UserSettings/`.
 
 ## Credentials

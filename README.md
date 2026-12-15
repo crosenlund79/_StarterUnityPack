@@ -33,14 +33,14 @@ Optional modules (never installed automatically): `graphics-presets`, `perf-over
 Prerequisites: [one-time machine setup](pack/core/.frogbox/docs/MACHINE_SETUP.md) (Git, PowerShell, Unity Hub, Claude Code). Unity does not need to be running; nothing is built.
 
 ```powershell
-git clone --depth 1 --branch main https://github.com/crosenlund79/_StarterUnityPack "$env:TEMP\frogbox-unity-pack"   # or --branch v1.1.2 for an exact release
+git clone --depth 1 --branch main https://github.com/crosenlund79/_StarterUnityPack "$env:TEMP\frogbox-unity-pack"   # or --branch v1.2.0 for an exact release
 cd C:\Dev\MyGame                                   # Unity project root (Assets/, ProjectSettings/)
 & "$env:TEMP\frogbox-unity-pack\install.ps1" -Target . -TrackerName "My Game" -DryRun     # preview
 & "$env:TEMP\frogbox-unity-pack\install.ps1" -Target . -TrackerName "My Game"             # apply
 & "$env:TEMP\frogbox-unity-pack\install.ps1" -Target . -Module perf-overlay,audio-volume   # optional modules
 git status; git add -A; git commit -m "Apply FrogBox Unity Starter Pack"
 ```
-`-ListModules` lists modules. Exit codes: `0` ok, `1` error, `2` completed with conflicts. Re-running is safe and changes nothing when already current.
+The shared guidelines (`.frogbox/CLAUDE.shared.md`) include the mandatory GitHub convention: one sync check before the first edit, fast-forward only, never overwrite local work, push completed commissions. `-ListModules` lists modules. Exit codes: `0` ok, `1` error, `2` completed with conflicts. Re-running is safe and changes nothing when already current.
 
 `-TrackerName "<public alias>"` also installs FrogBox status reporting (GameDevTracker) at the release pinned by this pack version; leave it out to skip reporting. Afterwards every `claude` session reports itself, and `check.ps1`/`build.ps1` record their results with no extra commands. In Claude Code on the web, Claude attaches the tracker repository once and flushes on its first turn, with no setup. See [integrations/README.md](pack/core/.frogbox/integrations/README.md).
 
@@ -51,7 +51,7 @@ git status; git add -A; git commit -m "Apply FrogBox Unity Starter Pack"
 ```powershell
 pwsh -File .frogbox/scripts/update-pack.ps1 -DryRun
 pwsh -File .frogbox/scripts/update-pack.ps1                         # latest main
-pwsh -File .frogbox/scripts/update-pack.ps1 -Ref v1.1.2             # pinned pack version
+pwsh -File .frogbox/scripts/update-pack.ps1 -Ref v1.2.0             # pinned pack version
 pwsh -File .frogbox/scripts/update-pack.ps1 -Module settings
 pwsh -File .frogbox/scripts/update-pack.ps1 -RemoveModule perf-overlay
 ```

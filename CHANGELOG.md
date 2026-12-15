@@ -2,6 +2,18 @@
 
 Pack versions (`VERSION`) are independent of game versions. Tag releases `vX.Y.Z` on `main`.
 
+## [1.2.0] - 2026-12-15
+- **Mandatory GitHub convention** (M008) in the shared guidelines (`## Git (mandatory)`):
+  - work only in a GitHub-connected clone;
+  - before the first edit, a one-line sync check (repository, branch, local changes, ahead/behind);
+  - fast-forward when safe; stop on divergence;
+  - never overwrite local work or force-push;
+  - commit and push completed commissions.
+
+  Canonical text: GameDevTracker `docs/DEVELOPMENT_CONVENTION.md`.
+- Status reporting pinned to GameDevTracker `gdt-v0.2.3`. An interrupted or killed `check.ps1`/`build.ps1` is recorded as `aborted`, never as a failure, and never replaces a verified result. Projects with reporting move to it on the next pack upgrade.
+- Integrations README links the GameDevTracker operations handover (everyday use, onboarding games and machines).
+
 ## [1.1.2] - 2026-12-15
 - Operational rollout (M007): the machine setup links the GameDevTracker machine setup (token per machine; none needed on the web). The README and integrations README describe the standard web startup. Tracker pin unchanged (`gdt-v0.2.2`).
 

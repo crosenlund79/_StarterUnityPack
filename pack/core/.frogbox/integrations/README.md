@@ -17,4 +17,6 @@ Optional, per project. Once installed, every `claude` session in the repository 
 - **Claude Code on the web:** there's no token in cloud sessions. On its first turn, Claude attaches the tracker repository once with push access and runs `bash .claude/gdt/gdt.sh flush`; later hooks publish on their own. The `FrogBox GDT` block in `CLAUDE.md` (tracker 0.2.2+) tells Claude to do this, so you don't need to ask. If attaching isn't possible, Claude doesn't retry, and work carries on.
 - **Per machine (once):** the reporting token, set as the `FROGBOX_TRACKER_TOKEN` user environment variable. See the [GameDevTracker machine setup](https://github.com/crosenlund79/GameDevTracker/blob/main/docs/MACHINE_SETUP.md). Without it, sessions keep working and nothing is published.
 
+- **Everyday use, onboarding and maintenance:** [GameDevTracker operations handover](https://github.com/crosenlund79/GameDevTracker/blob/main/docs/OPERATIONS.md). The dashboard is https://frogbox.games/dev/.
+
 The protocol, installer and dashboard live in the GameDevTracker repository. This pack doesn't copy its files.
