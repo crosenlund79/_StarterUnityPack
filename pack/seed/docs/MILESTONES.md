@@ -1,6 +1,7 @@
 # Milestones
 
 The owner approves milestones in conversation; this file only records them. Conventions: `.frogbox/docs/CONVENTIONS.md`.
+The FrogBox Dev Center shows the Current milestone and the first Planned entries (owner-named only).
 Statuses: Proposed -> Approved -> In progress -> Delivered -> Accepted (or Rejected / Parked).
 
 ## Current
@@ -16,6 +17,10 @@ None approved.
 - Acceptance (owner tests):
 - Build required: no | yes (Win64)
 -->
+
+## Planned
+
+<!-- Next milestones the owner has named, in order, one per line: "- M002 - <title>". Never invent them. -->
 
 ## History
 

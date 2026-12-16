@@ -12,6 +12,7 @@
 | `CHANGELOG.md` | project | Player-facing changes per version. |
 | `.frogbox/docs/*` | pack | Conventions, build, modules, machine setup. |
 | `.frogbox/install.json` | pack | Installed pack version, modules and file hashes (commit it). |
+| `.frogbox/icon.png`, `.frogbox/gameplay.jpg` | project | Optional Dev Center artwork (see below). |
 
 Pack-owned files are replaced on upgrade; project-owned files are never overwritten.
 
@@ -46,6 +47,12 @@ Pack-owned files are replaced on upgrade; project-owned files are never overwrit
 ## Instruction separation
 - Shared guidance lives only in `.frogbox/CLAUDE.shared.md`; project rules only in `CLAUDE.md` (outside the managed block).
 - Personal, uncommitted notes: `CLAUDE.local.md` (gitignored).
+
+## Dev Center (lightweight)
+Canonical text: GameDevTracker `docs/DEVELOPMENT_CONVENTION.md` (Dev Center conventions). Kept current during ordinary work, never as a separate task:
+- **Commission headline:** with status reporting installed (GameDevTracker 0.2.4+), once per commission after the GitHub check: `bash .claude/gdt/gdt.sh headline "M008 - <title>"` (id and title only; encrypted, never published in plaintext).
+- **Roadmap:** `docs/MILESTONES.md` keeps `## Current` (`### M008 - Title` with `- Status: ...`) and `## Planned` (`- M009 - Title`). Planned entries only when the owner has named them; never invent milestones.
+- **Artwork (optional):** `.frogbox/icon.png` (square, <= 1 MB) and `.frogbox/gameplay.jpg` (a real gameplay screenshot, <= 3 MB), from existing material only. Never launch Unity just to capture a screenshot; never generate a "gameplay" image. Project-owned: the pack never overwrites them.
 
 ## Integrations
 GameDevTracker status reporting is optional per project: `.frogbox/integrations/README.md`. Installed, it reports sessions, commission completion, compile checks, tests and builds automatically. It is best-effort and never blocks work.

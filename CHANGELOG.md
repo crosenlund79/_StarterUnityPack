@@ -2,6 +2,13 @@
 
 Pack versions (`VERSION`) are independent of game versions. Tag releases `vX.Y.Z` on `main`.
 
+## [1.3.0] - 2026-12-16
+- **Dev Center conventions** (M012), canonical in GameDevTracker `docs/DEVELOPMENT_CONVENTION.md`:
+  - commission headline at the start of every commission (`frogbox-milestone` skill, CONVENTIONS);
+  - `docs/MILESTONES.md` seed gains a `## Planned` section (owner-named milestones only; the Dev Center shows Current and the next planned entries);
+  - optional artwork `.frogbox/icon.png` and `.frogbox/gameplay.jpg` from existing material (project-owned).
+- Status reporting pinned to GameDevTracker `gdt-v0.2.4` (encrypted commission headline). Projects with reporting move to it on the next pack upgrade; existing `docs/MILESTONES.md` files are project-owned and never overwritten.
+
 ## [1.2.0] - 2026-12-15
 - **Mandatory GitHub convention** (M008) in the shared guidelines (`## Git (mandatory)`):
   - work only in a GitHub-connected clone;

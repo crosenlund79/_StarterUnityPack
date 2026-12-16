@@ -10,7 +10,8 @@ Files: `docs/MILESTONES.md` (current + history), `docs/BACKLOG.md`, `CHANGELOG.m
 ## Start
 1. Confirm the owner approved the milestone in this conversation. A proposal, backlog item or doc entry is not approval.
 2. Record it under **Current** in `docs/MILESTONES.md`: ID, title, status `Approved`/`In progress`, scope, out of scope, acceptance (what the owner will test), target version, build required (target).
-3. Restate scope and acceptance in one short paragraph. Ask only if something blocks the work.
+3. With status reporting installed: `bash .claude/gdt/gdt.sh headline "M008 - <title>"` (id and title only; best-effort).
+4. Restate scope and acceptance in one short paragraph. Ask only if something blocks the work.
 
 ## During
 - Implement only the recorded scope; keep changes small and preserve working behaviour.
@@ -25,4 +26,5 @@ Files: `docs/MILESTONES.md` (current + history), `docs/BACKLOG.md`, `CHANGELOG.m
 
 ## Accept / release (owner decides)
 - On owner acceptance: status `Accepted`, move the entry to History.
+- Keep `## Planned` in `docs/MILESTONES.md` to the milestones the owner has named (remove the one that became Current). Never invent future milestones.
 - Only if the owner approves a release: bump `bundleVersion` in `ProjectSettings/ProjectSettings.asset` (edit that single line), move `[Unreleased]` to `[x.y.z] - date`, commit, release build, `builds.ps1 -Pin <name>`, then an annotated tag `vX.Y.Z` if the owner approves tagging.
